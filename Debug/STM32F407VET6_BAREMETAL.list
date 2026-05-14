@@ -1,0 +1,1619 @@
+
+STM32F407VET6_BAREMETAL.elf:     file format elf32-littlearm
+
+Sections:
+Idx Name          Size      VMA       LMA       File off  Algn
+  0 .isr_vector   00000188  08000000  08000000  00001000  2**0
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  1 .text         000008bc  08000188  08000188  00001188  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+  2 .rodata       00000000  08000a44  08000a44  00002004  2**0
+                  CONTENTS, ALLOC, LOAD, DATA
+  3 .ARM.extab    00000000  08000a44  08000a44  00002004  2**0
+                  CONTENTS, READONLY
+  4 .ARM          00000000  08000a44  08000a44  00002004  2**0
+                  CONTENTS, READONLY
+  5 .preinit_array 00000000  08000a44  08000a44  00002004  2**0
+                  CONTENTS, ALLOC, LOAD, DATA
+  6 .init_array   00000004  08000a44  08000a44  00001a44  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  7 .fini_array   00000004  08000a48  08000a48  00001a48  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  8 .data         00000004  20000000  08000a4c  00002000  2**2
+                  CONTENTS, ALLOC, LOAD, DATA
+  9 .ccmram       00000000  10000000  10000000  00002004  2**0
+                  CONTENTS
+ 10 .bss          0000013c  20000008  20000008  00002008  2**3
+                  ALLOC
+ 11 ._user_heap_stack 00000604  20000144  20000144  00002008  2**0
+                  ALLOC
+ 12 .ARM.attributes 00000030  00000000  00000000  00002004  2**0
+                  CONTENTS, READONLY
+ 13 .debug_info   00003b38  00000000  00000000  00002034  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 14 .debug_abbrev 0000089e  00000000  00000000  00005b6c  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 15 .debug_aranges 00000398  00000000  00000000  00006410  2**3
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 16 .debug_rnglists 000002cc  00000000  00000000  000067a8  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 17 .debug_macro  00018911  00000000  00000000  00006a74  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 18 .debug_line   000037b0  00000000  00000000  0001f385  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 19 .debug_str    00099842  00000000  00000000  00022b35  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 20 .comment      00000043  00000000  00000000  000bc377  2**0
+                  CONTENTS, READONLY
+ 21 .debug_frame  00000eac  00000000  00000000  000bc3bc  2**2
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 22 .debug_line_str 00000062  00000000  00000000  000bd268  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+
+Disassembly of section .text:
+
+08000188 <__do_global_dtors_aux>:
+ 8000188:	b510      	push	{r4, lr}
+ 800018a:	4c05      	ldr	r4, [pc, #20]	@ (80001a0 <__do_global_dtors_aux+0x18>)
+ 800018c:	7823      	ldrb	r3, [r4, #0]
+ 800018e:	b933      	cbnz	r3, 800019e <__do_global_dtors_aux+0x16>
+ 8000190:	4b04      	ldr	r3, [pc, #16]	@ (80001a4 <__do_global_dtors_aux+0x1c>)
+ 8000192:	b113      	cbz	r3, 800019a <__do_global_dtors_aux+0x12>
+ 8000194:	4804      	ldr	r0, [pc, #16]	@ (80001a8 <__do_global_dtors_aux+0x20>)
+ 8000196:	f3af 8000 	nop.w
+ 800019a:	2301      	movs	r3, #1
+ 800019c:	7023      	strb	r3, [r4, #0]
+ 800019e:	bd10      	pop	{r4, pc}
+ 80001a0:	20000008 	.word	0x20000008
+ 80001a4:	00000000 	.word	0x00000000
+ 80001a8:	08000a2c 	.word	0x08000a2c
+
+080001ac <frame_dummy>:
+ 80001ac:	b508      	push	{r3, lr}
+ 80001ae:	4b03      	ldr	r3, [pc, #12]	@ (80001bc <frame_dummy+0x10>)
+ 80001b0:	b11b      	cbz	r3, 80001ba <frame_dummy+0xe>
+ 80001b2:	4903      	ldr	r1, [pc, #12]	@ (80001c0 <frame_dummy+0x14>)
+ 80001b4:	4803      	ldr	r0, [pc, #12]	@ (80001c4 <frame_dummy+0x18>)
+ 80001b6:	f3af 8000 	nop.w
+ 80001ba:	bd08      	pop	{r3, pc}
+ 80001bc:	00000000 	.word	0x00000000
+ 80001c0:	2000000c 	.word	0x2000000c
+ 80001c4:	08000a2c 	.word	0x08000a2c
+
+080001c8 <main>:
+#if !defined(__SOFT_FP__) && defined(__ARM_FP)
+  #warning "FPU is not initialized, but the project is compiling for an FPU. Please initialize the FPU before use."
+#endif
+
+int main(void)
+{
+ 80001c8:	b580      	push	{r7, lr}
+ 80001ca:	af00      	add	r7, sp, #0
+	// Enable FPU
+	#if defined (__FPU_PRESENT) && (__FPU_PRESENT == 1U)
+	    SCB->CPACR |= ((3UL << 10*2)|(3UL << 11*2));  // set CP10 and CP11 Full Access
+ 80001cc:	4b23      	ldr	r3, [pc, #140]	@ (800025c <main+0x94>)
+ 80001ce:	f8d3 3088 	ldr.w	r3, [r3, #136]	@ 0x88
+ 80001d2:	4a22      	ldr	r2, [pc, #136]	@ (800025c <main+0x94>)
+ 80001d4:	f443 0370 	orr.w	r3, r3, #15728640	@ 0xf00000
+ 80001d8:	f8c2 3088 	str.w	r3, [r2, #136]	@ 0x88
+  \details Acts as a special kind of Data Memory Barrier.
+           It completes when all explicit memory accesses before this instruction complete.
+ */
+__STATIC_FORCEINLINE void __DSB(void)
+{
+  __ASM volatile ("dsb 0xF":::"memory");
+ 80001dc:	f3bf 8f4f 	dsb	sy
+}
+ 80001e0:	bf00      	nop
+  __ASM volatile ("isb 0xF":::"memory");
+ 80001e2:	f3bf 8f6f 	isb	sy
+}
+ 80001e6:	bf00      	nop
+	    __DSB();                                      // Ensures completion of memory access
+	    __ISB();                                      // Ensures instruction synchronization
+	#endif
+
+	// Enable HSE
+	RCC->CR |= RCC_CR_HSEON;
+ 80001e8:	4b1d      	ldr	r3, [pc, #116]	@ (8000260 <main+0x98>)
+ 80001ea:	681b      	ldr	r3, [r3, #0]
+ 80001ec:	4a1c      	ldr	r2, [pc, #112]	@ (8000260 <main+0x98>)
+ 80001ee:	f443 3380 	orr.w	r3, r3, #65536	@ 0x10000
+ 80001f2:	6013      	str	r3, [r2, #0]
+	while (!(RCC->CR & RCC_CR_HSERDY));
+ 80001f4:	bf00      	nop
+ 80001f6:	4b1a      	ldr	r3, [pc, #104]	@ (8000260 <main+0x98>)
+ 80001f8:	681b      	ldr	r3, [r3, #0]
+ 80001fa:	f403 3300 	and.w	r3, r3, #131072	@ 0x20000
+ 80001fe:	2b00      	cmp	r3, #0
+ 8000200:	d0f9      	beq.n	80001f6 <main+0x2e>
+
+	// Set system clock to 60MHz - HSE is 8MHz
+	RCC->PLLCFGR =
+ 8000202:	4b17      	ldr	r3, [pc, #92]	@ (8000260 <main+0x98>)
+ 8000204:	4a17      	ldr	r2, [pc, #92]	@ (8000264 <main+0x9c>)
+ 8000206:	605a      	str	r2, [r3, #4]
+	    (120 << RCC_PLLCFGR_PLLN_Pos) | // N
+	    (0 << RCC_PLLCFGR_PLLP_Pos) |   // P = 2 (encoded as 0)
+	    RCC_PLLCFGR_PLLSRC_HSE;
+
+	// Enable PLL
+	RCC->CR |= RCC_CR_PLLON;
+ 8000208:	4b15      	ldr	r3, [pc, #84]	@ (8000260 <main+0x98>)
+ 800020a:	681b      	ldr	r3, [r3, #0]
+ 800020c:	4a14      	ldr	r2, [pc, #80]	@ (8000260 <main+0x98>)
+ 800020e:	f043 7380 	orr.w	r3, r3, #16777216	@ 0x1000000
+ 8000212:	6013      	str	r3, [r2, #0]
+	while (!(RCC->CR & RCC_CR_PLLRDY));
+ 8000214:	bf00      	nop
+ 8000216:	4b12      	ldr	r3, [pc, #72]	@ (8000260 <main+0x98>)
+ 8000218:	681b      	ldr	r3, [r3, #0]
+ 800021a:	f003 7300 	and.w	r3, r3, #33554432	@ 0x2000000
+ 800021e:	2b00      	cmp	r3, #0
+ 8000220:	d0f9      	beq.n	8000216 <main+0x4e>
+	FLASH->ACR = FLASH_ACR_LATENCY_2WS; // Flash latency for high speed reading
+ 8000222:	4b11      	ldr	r3, [pc, #68]	@ (8000268 <main+0xa0>)
+ 8000224:	2202      	movs	r2, #2
+ 8000226:	601a      	str	r2, [r3, #0]
+
+	// Switch to PLL
+	RCC->CFGR |= RCC_CFGR_SW_PLL;
+ 8000228:	4b0d      	ldr	r3, [pc, #52]	@ (8000260 <main+0x98>)
+ 800022a:	689b      	ldr	r3, [r3, #8]
+ 800022c:	4a0c      	ldr	r2, [pc, #48]	@ (8000260 <main+0x98>)
+ 800022e:	f043 0302 	orr.w	r3, r3, #2
+ 8000232:	6093      	str	r3, [r2, #8]
+	while ((RCC->CFGR & RCC_CFGR_SWS) != RCC_CFGR_SWS_PLL);
+ 8000234:	bf00      	nop
+ 8000236:	4b0a      	ldr	r3, [pc, #40]	@ (8000260 <main+0x98>)
+ 8000238:	689b      	ldr	r3, [r3, #8]
+ 800023a:	f003 030c 	and.w	r3, r3, #12
+ 800023e:	2b08      	cmp	r3, #8
+ 8000240:	d1f9      	bne.n	8000236 <main+0x6e>
+
+	// Turn off HSI
+	RCC->CR &= ~RCC_CR_HSION;
+ 8000242:	4b07      	ldr	r3, [pc, #28]	@ (8000260 <main+0x98>)
+ 8000244:	681b      	ldr	r3, [r3, #0]
+ 8000246:	4a06      	ldr	r2, [pc, #24]	@ (8000260 <main+0x98>)
+ 8000248:	f023 0301 	bic.w	r3, r3, #1
+ 800024c:	6013      	str	r3, [r2, #0]
+
+
+    while(1){
+    	vTaskDelay(1000);
+ 800024e:	f44f 707a 	mov.w	r0, #1000	@ 0x3e8
+ 8000252:	f000 f8a1 	bl	8000398 <vTaskDelay>
+    while(1){
+ 8000256:	bf00      	nop
+ 8000258:	e7f9      	b.n	800024e <main+0x86>
+ 800025a:	bf00      	nop
+ 800025c:	e000ed00 	.word	0xe000ed00
+ 8000260:	40023800 	.word	0x40023800
+ 8000264:	00401e08 	.word	0x00401e08
+ 8000268:	40023c00 	.word	0x40023c00
+
+0800026c <Reset_Handler>:
+
+  .section .text.Reset_Handler
+  .weak Reset_Handler
+  .type Reset_Handler, %function
+Reset_Handler:
+  ldr   r0, =_estack
+ 800026c:	480d      	ldr	r0, [pc, #52]	@ (80002a4 <LoopForever+0x2>)
+  mov   sp, r0          /* set stack pointer */
+ 800026e:	4685      	mov	sp, r0
+/* Call the clock system initialization function.*/
+  bl  SystemInit
+ 8000270:	f3af 8000 	nop.w
+
+/* Copy the data segment initializers from flash to SRAM */
+  ldr r0, =_sdata
+ 8000274:	480c      	ldr	r0, [pc, #48]	@ (80002a8 <LoopForever+0x6>)
+  ldr r1, =_edata
+ 8000276:	490d      	ldr	r1, [pc, #52]	@ (80002ac <LoopForever+0xa>)
+  ldr r2, =_sidata
+ 8000278:	4a0d      	ldr	r2, [pc, #52]	@ (80002b0 <LoopForever+0xe>)
+  movs r3, #0
+ 800027a:	2300      	movs	r3, #0
+  b LoopCopyDataInit
+ 800027c:	e002      	b.n	8000284 <LoopCopyDataInit>
+
+0800027e <CopyDataInit>:
+
+CopyDataInit:
+  ldr r4, [r2, r3]
+ 800027e:	58d4      	ldr	r4, [r2, r3]
+  str r4, [r0, r3]
+ 8000280:	50c4      	str	r4, [r0, r3]
+  adds r3, r3, #4
+ 8000282:	3304      	adds	r3, #4
+
+08000284 <LoopCopyDataInit>:
+
+LoopCopyDataInit:
+  adds r4, r0, r3
+ 8000284:	18c4      	adds	r4, r0, r3
+  cmp r4, r1
+ 8000286:	428c      	cmp	r4, r1
+  bcc CopyDataInit
+ 8000288:	d3f9      	bcc.n	800027e <CopyDataInit>
+
+/* Zero fill the bss segment. */
+  ldr r2, =_sbss
+ 800028a:	4a0a      	ldr	r2, [pc, #40]	@ (80002b4 <LoopForever+0x12>)
+  ldr r4, =_ebss
+ 800028c:	4c0a      	ldr	r4, [pc, #40]	@ (80002b8 <LoopForever+0x16>)
+  movs r3, #0
+ 800028e:	2300      	movs	r3, #0
+  b LoopFillZerobss
+ 8000290:	e001      	b.n	8000296 <LoopFillZerobss>
+
+08000292 <FillZerobss>:
+
+FillZerobss:
+  str  r3, [r2]
+ 8000292:	6013      	str	r3, [r2, #0]
+  adds r2, r2, #4
+ 8000294:	3204      	adds	r2, #4
+
+08000296 <LoopFillZerobss>:
+
+LoopFillZerobss:
+  cmp r2, r4
+ 8000296:	42a2      	cmp	r2, r4
+  bcc FillZerobss
+ 8000298:	d3fb      	bcc.n	8000292 <FillZerobss>
+
+
+/* Call static constructors */
+  bl __libc_init_array
+ 800029a:	f000 fba3 	bl	80009e4 <__libc_init_array>
+/* Call the application's entry point.*/
+
+  bl main
+ 800029e:	f7ff ff93 	bl	80001c8 <main>
+
+080002a2 <LoopForever>:
+
+LoopForever:
+  b LoopForever
+ 80002a2:	e7fe      	b.n	80002a2 <LoopForever>
+  ldr   r0, =_estack
+ 80002a4:	20020000 	.word	0x20020000
+  ldr r0, =_sdata
+ 80002a8:	20000000 	.word	0x20000000
+  ldr r1, =_edata
+ 80002ac:	20000004 	.word	0x20000004
+  ldr r2, =_sidata
+ 80002b0:	08000a4c 	.word	0x08000a4c
+  ldr r2, =_sbss
+ 80002b4:	20000008 	.word	0x20000008
+  ldr r4, =_ebss
+ 80002b8:	20000144 	.word	0x20000144
+
+080002bc <ADC_IRQHandler>:
+ * @retval : None
+*/
+  .section .text.Default_Handler,"ax",%progbits
+Default_Handler:
+Infinite_Loop:
+  b Infinite_Loop
+ 80002bc:	e7fe      	b.n	80002bc <ADC_IRQHandler>
+
+080002be <vListInsert>:
+}
+/*-----------------------------------------------------------*/
+
+void vListInsert( List_t * const pxList,
+                  ListItem_t * const pxNewListItem )
+{
+ 80002be:	b480      	push	{r7}
+ 80002c0:	b087      	sub	sp, #28
+ 80002c2:	af00      	add	r7, sp, #0
+ 80002c4:	6078      	str	r0, [r7, #4]
+ 80002c6:	6039      	str	r1, [r7, #0]
+    ListItem_t * pxIterator;
+    const TickType_t xValueOfInsertion = pxNewListItem->xItemValue;
+ 80002c8:	683b      	ldr	r3, [r7, #0]
+ 80002ca:	e9d3 2300 	ldrd	r2, r3, [r3]
+ 80002ce:	e9c7 2302 	strd	r2, r3, [r7, #8]
+     * new list item should be placed after it.  This ensures that TCBs which are
+     * stored in ready lists (all of which have the same xItemValue value) get a
+     * share of the CPU.  However, if the xItemValue is the same as the back marker
+     * the iteration loop below will not end.  Therefore the value is checked
+     * first, and the algorithm slightly modified if necessary. */
+    if( xValueOfInsertion == portMAX_DELAY )
+ 80002d2:	e9d7 2302 	ldrd	r2, r3, [r7, #8]
+ 80002d6:	f1b3 3fff 	cmp.w	r3, #4294967295
+ 80002da:	bf08      	it	eq
+ 80002dc:	f1b2 3fff 	cmpeq.w	r2, #4294967295
+ 80002e0:	d103      	bne.n	80002ea <vListInsert+0x2c>
+    {
+        pxIterator = pxList->xListEnd.pxPrevious;
+ 80002e2:	687b      	ldr	r3, [r7, #4]
+ 80002e4:	695b      	ldr	r3, [r3, #20]
+ 80002e6:	617b      	str	r3, [r7, #20]
+ 80002e8:	e010      	b.n	800030c <vListInsert+0x4e>
+        *   5) If the FreeRTOS port supports interrupt nesting then ensure that
+        *      the priority of the tick interrupt is at or below
+        *      configMAX_SYSCALL_INTERRUPT_PRIORITY.
+        **********************************************************************/
+
+        for( pxIterator = ( ListItem_t * ) &( pxList->xListEnd ); pxIterator->pxNext->xItemValue <= xValueOfInsertion; pxIterator = pxIterator->pxNext )
+ 80002ea:	687b      	ldr	r3, [r7, #4]
+ 80002ec:	3308      	adds	r3, #8
+ 80002ee:	617b      	str	r3, [r7, #20]
+ 80002f0:	e002      	b.n	80002f8 <vListInsert+0x3a>
+ 80002f2:	697b      	ldr	r3, [r7, #20]
+ 80002f4:	689b      	ldr	r3, [r3, #8]
+ 80002f6:	617b      	str	r3, [r7, #20]
+ 80002f8:	697b      	ldr	r3, [r7, #20]
+ 80002fa:	689b      	ldr	r3, [r3, #8]
+ 80002fc:	e9d3 2300 	ldrd	r2, r3, [r3]
+ 8000300:	e9d7 0102 	ldrd	r0, r1, [r7, #8]
+ 8000304:	4290      	cmp	r0, r2
+ 8000306:	eb71 0303 	sbcs.w	r3, r1, r3
+ 800030a:	d2f2      	bcs.n	80002f2 <vListInsert+0x34>
+            /* There is nothing to do here, just iterating to the wanted
+             * insertion position. */
+        }
+    }
+
+    pxNewListItem->pxNext = pxIterator->pxNext;
+ 800030c:	697b      	ldr	r3, [r7, #20]
+ 800030e:	689a      	ldr	r2, [r3, #8]
+ 8000310:	683b      	ldr	r3, [r7, #0]
+ 8000312:	609a      	str	r2, [r3, #8]
+    pxNewListItem->pxNext->pxPrevious = pxNewListItem;
+ 8000314:	683b      	ldr	r3, [r7, #0]
+ 8000316:	689b      	ldr	r3, [r3, #8]
+ 8000318:	683a      	ldr	r2, [r7, #0]
+ 800031a:	60da      	str	r2, [r3, #12]
+    pxNewListItem->pxPrevious = pxIterator;
+ 800031c:	683b      	ldr	r3, [r7, #0]
+ 800031e:	697a      	ldr	r2, [r7, #20]
+ 8000320:	60da      	str	r2, [r3, #12]
+    pxIterator->pxNext = pxNewListItem;
+ 8000322:	697b      	ldr	r3, [r7, #20]
+ 8000324:	683a      	ldr	r2, [r7, #0]
+ 8000326:	609a      	str	r2, [r3, #8]
+
+    /* Remember which list the item is in.  This allows fast removal of the
+     * item later. */
+    pxNewListItem->pxContainer = pxList;
+ 8000328:	683b      	ldr	r3, [r7, #0]
+ 800032a:	687a      	ldr	r2, [r7, #4]
+ 800032c:	615a      	str	r2, [r3, #20]
+
+    ( pxList->uxNumberOfItems ) = ( UBaseType_t ) ( pxList->uxNumberOfItems + 1U );
+ 800032e:	687b      	ldr	r3, [r7, #4]
+ 8000330:	681b      	ldr	r3, [r3, #0]
+ 8000332:	1c5a      	adds	r2, r3, #1
+ 8000334:	687b      	ldr	r3, [r7, #4]
+ 8000336:	601a      	str	r2, [r3, #0]
+
+    traceRETURN_vListInsert();
+}
+ 8000338:	bf00      	nop
+ 800033a:	371c      	adds	r7, #28
+ 800033c:	46bd      	mov	sp, r7
+ 800033e:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 8000342:	4770      	bx	lr
+
+08000344 <uxListRemove>:
+/*-----------------------------------------------------------*/
+
+
+UBaseType_t uxListRemove( ListItem_t * const pxItemToRemove )
+{
+ 8000344:	b480      	push	{r7}
+ 8000346:	b085      	sub	sp, #20
+ 8000348:	af00      	add	r7, sp, #0
+ 800034a:	6078      	str	r0, [r7, #4]
+    /* The list item knows which list it is in.  Obtain the list from the list
+     * item. */
+    List_t * const pxList = pxItemToRemove->pxContainer;
+ 800034c:	687b      	ldr	r3, [r7, #4]
+ 800034e:	695b      	ldr	r3, [r3, #20]
+ 8000350:	60fb      	str	r3, [r7, #12]
+
+    traceENTER_uxListRemove( pxItemToRemove );
+
+    pxItemToRemove->pxNext->pxPrevious = pxItemToRemove->pxPrevious;
+ 8000352:	687b      	ldr	r3, [r7, #4]
+ 8000354:	689b      	ldr	r3, [r3, #8]
+ 8000356:	687a      	ldr	r2, [r7, #4]
+ 8000358:	68d2      	ldr	r2, [r2, #12]
+ 800035a:	60da      	str	r2, [r3, #12]
+    pxItemToRemove->pxPrevious->pxNext = pxItemToRemove->pxNext;
+ 800035c:	687b      	ldr	r3, [r7, #4]
+ 800035e:	68db      	ldr	r3, [r3, #12]
+ 8000360:	687a      	ldr	r2, [r7, #4]
+ 8000362:	6892      	ldr	r2, [r2, #8]
+ 8000364:	609a      	str	r2, [r3, #8]
+
+    /* Only used during decision coverage testing. */
+    mtCOVERAGE_TEST_DELAY();
+
+    /* Make sure the index is left pointing to a valid item. */
+    if( pxList->pxIndex == pxItemToRemove )
+ 8000366:	68fb      	ldr	r3, [r7, #12]
+ 8000368:	685b      	ldr	r3, [r3, #4]
+ 800036a:	687a      	ldr	r2, [r7, #4]
+ 800036c:	429a      	cmp	r2, r3
+ 800036e:	d103      	bne.n	8000378 <uxListRemove+0x34>
+    {
+        pxList->pxIndex = pxItemToRemove->pxPrevious;
+ 8000370:	687b      	ldr	r3, [r7, #4]
+ 8000372:	68da      	ldr	r2, [r3, #12]
+ 8000374:	68fb      	ldr	r3, [r7, #12]
+ 8000376:	605a      	str	r2, [r3, #4]
+    else
+    {
+        mtCOVERAGE_TEST_MARKER();
+    }
+
+    pxItemToRemove->pxContainer = NULL;
+ 8000378:	687b      	ldr	r3, [r7, #4]
+ 800037a:	2200      	movs	r2, #0
+ 800037c:	615a      	str	r2, [r3, #20]
+    ( pxList->uxNumberOfItems ) = ( UBaseType_t ) ( pxList->uxNumberOfItems - 1U );
+ 800037e:	68fb      	ldr	r3, [r7, #12]
+ 8000380:	681b      	ldr	r3, [r3, #0]
+ 8000382:	1e5a      	subs	r2, r3, #1
+ 8000384:	68fb      	ldr	r3, [r7, #12]
+ 8000386:	601a      	str	r2, [r3, #0]
+
+    traceRETURN_uxListRemove( pxList->uxNumberOfItems );
+
+    return pxList->uxNumberOfItems;
+ 8000388:	68fb      	ldr	r3, [r7, #12]
+ 800038a:	681b      	ldr	r3, [r3, #0]
+}
+ 800038c:	4618      	mov	r0, r3
+ 800038e:	3714      	adds	r7, #20
+ 8000390:	46bd      	mov	sp, r7
+ 8000392:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 8000396:	4770      	bx	lr
+
+08000398 <vTaskDelay>:
+/*-----------------------------------------------------------*/
+
+#if ( INCLUDE_vTaskDelay == 1 )
+
+    void vTaskDelay( const TickType_t xTicksToDelay )
+    {
+ 8000398:	b580      	push	{r7, lr}
+ 800039a:	b084      	sub	sp, #16
+ 800039c:	af00      	add	r7, sp, #0
+ 800039e:	e9c7 0100 	strd	r0, r1, [r7]
+        BaseType_t xAlreadyYielded = pdFALSE;
+ 80003a2:	2300      	movs	r3, #0
+ 80003a4:	60fb      	str	r3, [r7, #12]
+
+        traceENTER_vTaskDelay( xTicksToDelay );
+
+        /* A delay time of zero just forces a reschedule. */
+        if( xTicksToDelay > ( TickType_t ) 0U )
+ 80003a6:	e9d7 2300 	ldrd	r2, r3, [r7]
+ 80003aa:	4313      	orrs	r3, r2
+ 80003ac:	d009      	beq.n	80003c2 <vTaskDelay+0x2a>
+        {
+            vTaskSuspendAll();
+ 80003ae:	f000 f819 	bl	80003e4 <vTaskSuspendAll>
+                 * list or removed from the blocked list until the scheduler
+                 * is resumed.
+                 *
+                 * This task cannot be in an event list as it is the currently
+                 * executing task. */
+                prvAddCurrentTaskToDelayedList( xTicksToDelay, pdFALSE );
+ 80003b2:	2200      	movs	r2, #0
+ 80003b4:	e9d7 0100 	ldrd	r0, r1, [r7]
+ 80003b8:	f000 fa52 	bl	8000860 <prvAddCurrentTaskToDelayedList>
+            }
+            xAlreadyYielded = xTaskResumeAll();
+ 80003bc:	f000 f820 	bl	8000400 <xTaskResumeAll>
+ 80003c0:	60f8      	str	r0, [r7, #12]
+            mtCOVERAGE_TEST_MARKER();
+        }
+
+        /* Force a reschedule if xTaskResumeAll has not already done so, we may
+         * have put ourselves to sleep. */
+        if( xAlreadyYielded == pdFALSE )
+ 80003c2:	68fb      	ldr	r3, [r7, #12]
+ 80003c4:	2b00      	cmp	r3, #0
+ 80003c6:	d107      	bne.n	80003d8 <vTaskDelay+0x40>
+        {
+            taskYIELD_WITHIN_API();
+ 80003c8:	4b05      	ldr	r3, [pc, #20]	@ (80003e0 <vTaskDelay+0x48>)
+ 80003ca:	f04f 5280 	mov.w	r2, #268435456	@ 0x10000000
+ 80003ce:	601a      	str	r2, [r3, #0]
+ 80003d0:	f3bf 8f4f 	dsb	sy
+ 80003d4:	f3bf 8f6f 	isb	sy
+        {
+            mtCOVERAGE_TEST_MARKER();
+        }
+
+        traceRETURN_vTaskDelay();
+    }
+ 80003d8:	bf00      	nop
+ 80003da:	3710      	adds	r7, #16
+ 80003dc:	46bd      	mov	sp, r7
+ 80003de:	bd80      	pop	{r7, pc}
+ 80003e0:	e000ed04 	.word	0xe000ed04
+
+080003e4 <vTaskSuspendAll>:
+    traceRETURN_vTaskEndScheduler();
+}
+/*----------------------------------------------------------*/
+
+void vTaskSuspendAll( void )
+{
+ 80003e4:	b480      	push	{r7}
+ 80003e6:	af00      	add	r7, sp, #0
+         * do not otherwise exhibit real time behaviour. */
+        portSOFTWARE_BARRIER();
+
+        /* The scheduler is suspended if uxSchedulerSuspended is non-zero.  An increment
+         * is used to allow calls to vTaskSuspendAll() to nest. */
+        uxSchedulerSuspended = ( UBaseType_t ) ( uxSchedulerSuspended + 1U );
+ 80003e8:	4b04      	ldr	r3, [pc, #16]	@ (80003fc <vTaskSuspendAll+0x18>)
+ 80003ea:	681b      	ldr	r3, [r3, #0]
+ 80003ec:	3301      	adds	r3, #1
+ 80003ee:	4a03      	ldr	r2, [pc, #12]	@ (80003fc <vTaskSuspendAll+0x18>)
+ 80003f0:	6013      	str	r3, [r2, #0]
+        }
+    }
+    #endif /* #if ( configNUMBER_OF_CORES == 1 ) */
+
+    traceRETURN_vTaskSuspendAll();
+}
+ 80003f2:	bf00      	nop
+ 80003f4:	46bd      	mov	sp, r7
+ 80003f6:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 80003fa:	4770      	bx	lr
+ 80003fc:	20000140 	.word	0x20000140
+
+08000400 <xTaskResumeAll>:
+
+#endif /* configUSE_TICKLESS_IDLE */
+/*----------------------------------------------------------*/
+
+BaseType_t xTaskResumeAll( void )
+{
+ 8000400:	b5b0      	push	{r4, r5, r7, lr}
+ 8000402:	b088      	sub	sp, #32
+ 8000404:	af00      	add	r7, sp, #0
+    TCB_t * pxTCB = NULL;
+ 8000406:	2300      	movs	r3, #0
+ 8000408:	61fb      	str	r3, [r7, #28]
+    BaseType_t xAlreadyYielded = pdFALSE;
+ 800040a:	2300      	movs	r3, #0
+ 800040c:	61bb      	str	r3, [r7, #24]
+        /* It is possible that an ISR caused a task to be removed from an event
+         * list while the scheduler was suspended.  If this was the case then the
+         * removed task will have been added to the xPendingReadyList.  Once the
+         * scheduler has been resumed it is safe to move all the pending ready
+         * tasks from this list into their appropriate ready list. */
+        taskENTER_CRITICAL();
+ 800040e:	f000 fab5 	bl	800097c <vPortEnterCritical>
+        {
+            BaseType_t xCoreID;
+            xCoreID = ( BaseType_t ) portGET_CORE_ID();
+ 8000412:	2300      	movs	r3, #0
+ 8000414:	60fb      	str	r3, [r7, #12]
+
+            /* If uxSchedulerSuspended is zero then this function does not match a
+             * previous call to vTaskSuspendAll(). */
+            configASSERT( uxSchedulerSuspended != 0U );
+
+            uxSchedulerSuspended = ( UBaseType_t ) ( uxSchedulerSuspended - 1U );
+ 8000416:	4b6e      	ldr	r3, [pc, #440]	@ (80005d0 <xTaskResumeAll+0x1d0>)
+ 8000418:	681b      	ldr	r3, [r3, #0]
+ 800041a:	3b01      	subs	r3, #1
+ 800041c:	4a6c      	ldr	r2, [pc, #432]	@ (80005d0 <xTaskResumeAll+0x1d0>)
+ 800041e:	6013      	str	r3, [r2, #0]
+            portRELEASE_TASK_LOCK();
+
+            if( uxSchedulerSuspended == ( UBaseType_t ) 0U )
+ 8000420:	4b6b      	ldr	r3, [pc, #428]	@ (80005d0 <xTaskResumeAll+0x1d0>)
+ 8000422:	681b      	ldr	r3, [r3, #0]
+ 8000424:	2b00      	cmp	r3, #0
+ 8000426:	f040 80cc 	bne.w	80005c2 <xTaskResumeAll+0x1c2>
+            {
+                if( uxCurrentNumberOfTasks > ( UBaseType_t ) 0U )
+ 800042a:	4b6a      	ldr	r3, [pc, #424]	@ (80005d4 <xTaskResumeAll+0x1d4>)
+ 800042c:	681b      	ldr	r3, [r3, #0]
+ 800042e:	2b00      	cmp	r3, #0
+ 8000430:	f000 80c7 	beq.w	80005c2 <xTaskResumeAll+0x1c2>
+                {
+                    /* Move any readied tasks from the pending list into the
+                     * appropriate ready list. */
+                    while( listLIST_IS_EMPTY( &xPendingReadyList ) == pdFALSE )
+ 8000434:	e084      	b.n	8000540 <xTaskResumeAll+0x140>
+                    {
+                        /* MISRA Ref 11.5.3 [Void pointer assignment] */
+                        /* More details at: https://github.com/FreeRTOS/FreeRTOS-Kernel/blob/main/MISRA.md#rule-115 */
+                        /* coverity[misra_c_2012_rule_11_5_violation] */
+                        pxTCB = listGET_OWNER_OF_HEAD_ENTRY( ( &xPendingReadyList ) );
+ 8000436:	4b68      	ldr	r3, [pc, #416]	@ (80005d8 <xTaskResumeAll+0x1d8>)
+ 8000438:	691b      	ldr	r3, [r3, #16]
+ 800043a:	691b      	ldr	r3, [r3, #16]
+ 800043c:	61fb      	str	r3, [r7, #28]
+                        listREMOVE_ITEM( &( pxTCB->xEventListItem ) );
+ 800043e:	69fb      	ldr	r3, [r7, #28]
+ 8000440:	6b5b      	ldr	r3, [r3, #52]	@ 0x34
+ 8000442:	60bb      	str	r3, [r7, #8]
+ 8000444:	69fb      	ldr	r3, [r7, #28]
+ 8000446:	6a9b      	ldr	r3, [r3, #40]	@ 0x28
+ 8000448:	69fa      	ldr	r2, [r7, #28]
+ 800044a:	6ad2      	ldr	r2, [r2, #44]	@ 0x2c
+ 800044c:	60da      	str	r2, [r3, #12]
+ 800044e:	69fb      	ldr	r3, [r7, #28]
+ 8000450:	6adb      	ldr	r3, [r3, #44]	@ 0x2c
+ 8000452:	69fa      	ldr	r2, [r7, #28]
+ 8000454:	6a92      	ldr	r2, [r2, #40]	@ 0x28
+ 8000456:	609a      	str	r2, [r3, #8]
+ 8000458:	68bb      	ldr	r3, [r7, #8]
+ 800045a:	685a      	ldr	r2, [r3, #4]
+ 800045c:	69fb      	ldr	r3, [r7, #28]
+ 800045e:	3320      	adds	r3, #32
+ 8000460:	429a      	cmp	r2, r3
+ 8000462:	d103      	bne.n	800046c <xTaskResumeAll+0x6c>
+ 8000464:	69fb      	ldr	r3, [r7, #28]
+ 8000466:	6ada      	ldr	r2, [r3, #44]	@ 0x2c
+ 8000468:	68bb      	ldr	r3, [r7, #8]
+ 800046a:	605a      	str	r2, [r3, #4]
+ 800046c:	69fb      	ldr	r3, [r7, #28]
+ 800046e:	2200      	movs	r2, #0
+ 8000470:	635a      	str	r2, [r3, #52]	@ 0x34
+ 8000472:	68bb      	ldr	r3, [r7, #8]
+ 8000474:	681b      	ldr	r3, [r3, #0]
+ 8000476:	1e5a      	subs	r2, r3, #1
+ 8000478:	68bb      	ldr	r3, [r7, #8]
+ 800047a:	601a      	str	r2, [r3, #0]
+                        portMEMORY_BARRIER();
+                        listREMOVE_ITEM( &( pxTCB->xStateListItem ) );
+ 800047c:	69fb      	ldr	r3, [r7, #28]
+ 800047e:	69db      	ldr	r3, [r3, #28]
+ 8000480:	607b      	str	r3, [r7, #4]
+ 8000482:	69fb      	ldr	r3, [r7, #28]
+ 8000484:	691b      	ldr	r3, [r3, #16]
+ 8000486:	69fa      	ldr	r2, [r7, #28]
+ 8000488:	6952      	ldr	r2, [r2, #20]
+ 800048a:	60da      	str	r2, [r3, #12]
+ 800048c:	69fb      	ldr	r3, [r7, #28]
+ 800048e:	695b      	ldr	r3, [r3, #20]
+ 8000490:	69fa      	ldr	r2, [r7, #28]
+ 8000492:	6912      	ldr	r2, [r2, #16]
+ 8000494:	609a      	str	r2, [r3, #8]
+ 8000496:	687b      	ldr	r3, [r7, #4]
+ 8000498:	685a      	ldr	r2, [r3, #4]
+ 800049a:	69fb      	ldr	r3, [r7, #28]
+ 800049c:	3308      	adds	r3, #8
+ 800049e:	429a      	cmp	r2, r3
+ 80004a0:	d103      	bne.n	80004aa <xTaskResumeAll+0xaa>
+ 80004a2:	69fb      	ldr	r3, [r7, #28]
+ 80004a4:	695a      	ldr	r2, [r3, #20]
+ 80004a6:	687b      	ldr	r3, [r7, #4]
+ 80004a8:	605a      	str	r2, [r3, #4]
+ 80004aa:	69fb      	ldr	r3, [r7, #28]
+ 80004ac:	2200      	movs	r2, #0
+ 80004ae:	61da      	str	r2, [r3, #28]
+ 80004b0:	687b      	ldr	r3, [r7, #4]
+ 80004b2:	681b      	ldr	r3, [r3, #0]
+ 80004b4:	1e5a      	subs	r2, r3, #1
+ 80004b6:	687b      	ldr	r3, [r7, #4]
+ 80004b8:	601a      	str	r2, [r3, #0]
+                        prvAddTaskToReadyList( pxTCB );
+ 80004ba:	69fb      	ldr	r3, [r7, #28]
+ 80004bc:	6b9a      	ldr	r2, [r3, #56]	@ 0x38
+ 80004be:	4b47      	ldr	r3, [pc, #284]	@ (80005dc <xTaskResumeAll+0x1dc>)
+ 80004c0:	681b      	ldr	r3, [r3, #0]
+ 80004c2:	429a      	cmp	r2, r3
+ 80004c4:	d903      	bls.n	80004ce <xTaskResumeAll+0xce>
+ 80004c6:	69fb      	ldr	r3, [r7, #28]
+ 80004c8:	6b9b      	ldr	r3, [r3, #56]	@ 0x38
+ 80004ca:	4a44      	ldr	r2, [pc, #272]	@ (80005dc <xTaskResumeAll+0x1dc>)
+ 80004cc:	6013      	str	r3, [r2, #0]
+ 80004ce:	69fb      	ldr	r3, [r7, #28]
+ 80004d0:	6b9b      	ldr	r3, [r3, #56]	@ 0x38
+ 80004d2:	4a43      	ldr	r2, [pc, #268]	@ (80005e0 <xTaskResumeAll+0x1e0>)
+ 80004d4:	015b      	lsls	r3, r3, #5
+ 80004d6:	4413      	add	r3, r2
+ 80004d8:	3304      	adds	r3, #4
+ 80004da:	681b      	ldr	r3, [r3, #0]
+ 80004dc:	603b      	str	r3, [r7, #0]
+ 80004de:	69fb      	ldr	r3, [r7, #28]
+ 80004e0:	683a      	ldr	r2, [r7, #0]
+ 80004e2:	611a      	str	r2, [r3, #16]
+ 80004e4:	683b      	ldr	r3, [r7, #0]
+ 80004e6:	68da      	ldr	r2, [r3, #12]
+ 80004e8:	69fb      	ldr	r3, [r7, #28]
+ 80004ea:	615a      	str	r2, [r3, #20]
+ 80004ec:	683b      	ldr	r3, [r7, #0]
+ 80004ee:	68db      	ldr	r3, [r3, #12]
+ 80004f0:	69fa      	ldr	r2, [r7, #28]
+ 80004f2:	3208      	adds	r2, #8
+ 80004f4:	609a      	str	r2, [r3, #8]
+ 80004f6:	69fb      	ldr	r3, [r7, #28]
+ 80004f8:	f103 0208 	add.w	r2, r3, #8
+ 80004fc:	683b      	ldr	r3, [r7, #0]
+ 80004fe:	60da      	str	r2, [r3, #12]
+ 8000500:	69fb      	ldr	r3, [r7, #28]
+ 8000502:	6b9b      	ldr	r3, [r3, #56]	@ 0x38
+ 8000504:	015b      	lsls	r3, r3, #5
+ 8000506:	4a36      	ldr	r2, [pc, #216]	@ (80005e0 <xTaskResumeAll+0x1e0>)
+ 8000508:	441a      	add	r2, r3
+ 800050a:	69fb      	ldr	r3, [r7, #28]
+ 800050c:	61da      	str	r2, [r3, #28]
+ 800050e:	69fb      	ldr	r3, [r7, #28]
+ 8000510:	6b9b      	ldr	r3, [r3, #56]	@ 0x38
+ 8000512:	4a33      	ldr	r2, [pc, #204]	@ (80005e0 <xTaskResumeAll+0x1e0>)
+ 8000514:	015b      	lsls	r3, r3, #5
+ 8000516:	4413      	add	r3, r2
+ 8000518:	681a      	ldr	r2, [r3, #0]
+ 800051a:	69fb      	ldr	r3, [r7, #28]
+ 800051c:	6b9b      	ldr	r3, [r3, #56]	@ 0x38
+ 800051e:	3201      	adds	r2, #1
+ 8000520:	492f      	ldr	r1, [pc, #188]	@ (80005e0 <xTaskResumeAll+0x1e0>)
+ 8000522:	015b      	lsls	r3, r3, #5
+ 8000524:	440b      	add	r3, r1
+ 8000526:	601a      	str	r2, [r3, #0]
+
+                        #if ( configNUMBER_OF_CORES == 1 )
+                        {
+                            /* If the moved task has a priority higher than the current
+                             * task then a yield must be performed. */
+                            if( pxTCB->uxPriority > pxCurrentTCB->uxPriority )
+ 8000528:	69fb      	ldr	r3, [r7, #28]
+ 800052a:	6b9a      	ldr	r2, [r3, #56]	@ 0x38
+ 800052c:	4b2d      	ldr	r3, [pc, #180]	@ (80005e4 <xTaskResumeAll+0x1e4>)
+ 800052e:	681b      	ldr	r3, [r3, #0]
+ 8000530:	6b9b      	ldr	r3, [r3, #56]	@ 0x38
+ 8000532:	429a      	cmp	r2, r3
+ 8000534:	d904      	bls.n	8000540 <xTaskResumeAll+0x140>
+                            {
+                                xYieldPendings[ xCoreID ] = pdTRUE;
+ 8000536:	4a2c      	ldr	r2, [pc, #176]	@ (80005e8 <xTaskResumeAll+0x1e8>)
+ 8000538:	68fb      	ldr	r3, [r7, #12]
+ 800053a:	2101      	movs	r1, #1
+ 800053c:	f842 1023 	str.w	r1, [r2, r3, lsl #2]
+                    while( listLIST_IS_EMPTY( &xPendingReadyList ) == pdFALSE )
+ 8000540:	4b25      	ldr	r3, [pc, #148]	@ (80005d8 <xTaskResumeAll+0x1d8>)
+ 8000542:	681b      	ldr	r3, [r3, #0]
+ 8000544:	2b00      	cmp	r3, #0
+ 8000546:	f47f af76 	bne.w	8000436 <xTaskResumeAll+0x36>
+                             * which sets xYieldPendings for the current core to pdTRUE. */
+                        }
+                        #endif /* #if ( configNUMBER_OF_CORES == 1 ) */
+                    }
+
+                    if( pxTCB != NULL )
+ 800054a:	69fb      	ldr	r3, [r7, #28]
+ 800054c:	2b00      	cmp	r3, #0
+ 800054e:	d001      	beq.n	8000554 <xTaskResumeAll+0x154>
+                         * which may have prevented the next unblock time from being
+                         * re-calculated, in which case re-calculate it now.  Mainly
+                         * important for low power tickless implementations, where
+                         * this can prevent an unnecessary exit from low power
+                         * state. */
+                        prvResetNextTaskUnblockTime();
+ 8000550:	f000 f966 	bl	8000820 <prvResetNextTaskUnblockTime>
+                     * It should be safe to call xTaskIncrementTick here from any core
+                     * since we are in a critical section and xTaskIncrementTick itself
+                     * protects itself within a critical section. Suspending the scheduler
+                     * from any core causes xTaskIncrementTick to increment uxPendedCounts. */
+                    {
+                        TickType_t xPendedCounts = xPendedTicks; /* Non-volatile copy. */
+ 8000554:	4b25      	ldr	r3, [pc, #148]	@ (80005ec <xTaskResumeAll+0x1ec>)
+ 8000556:	e9d3 2300 	ldrd	r2, r3, [r3]
+ 800055a:	e9c7 2304 	strd	r2, r3, [r7, #16]
+
+                        if( xPendedCounts > ( TickType_t ) 0U )
+ 800055e:	e9d7 2304 	ldrd	r2, r3, [r7, #16]
+ 8000562:	4313      	orrs	r3, r2
+ 8000564:	d01b      	beq.n	800059e <xTaskResumeAll+0x19e>
+                        {
+                            do
+                            {
+                                if( xTaskIncrementTick() != pdFALSE )
+ 8000566:	f000 f845 	bl	80005f4 <xTaskIncrementTick>
+ 800056a:	4603      	mov	r3, r0
+ 800056c:	2b00      	cmp	r3, #0
+ 800056e:	d004      	beq.n	800057a <xTaskResumeAll+0x17a>
+                                {
+                                    /* Other cores are interrupted from
+                                     * within xTaskIncrementTick(). */
+                                    xYieldPendings[ xCoreID ] = pdTRUE;
+ 8000570:	4a1d      	ldr	r2, [pc, #116]	@ (80005e8 <xTaskResumeAll+0x1e8>)
+ 8000572:	68fb      	ldr	r3, [r7, #12]
+ 8000574:	2101      	movs	r1, #1
+ 8000576:	f842 1023 	str.w	r1, [r2, r3, lsl #2]
+                                else
+                                {
+                                    mtCOVERAGE_TEST_MARKER();
+                                }
+
+                                --xPendedCounts;
+ 800057a:	e9d7 2304 	ldrd	r2, r3, [r7, #16]
+ 800057e:	1e54      	subs	r4, r2, #1
+ 8000580:	f143 35ff 	adc.w	r5, r3, #4294967295
+ 8000584:	e9c7 4504 	strd	r4, r5, [r7, #16]
+                            } while( xPendedCounts > ( TickType_t ) 0U );
+ 8000588:	e9d7 2304 	ldrd	r2, r3, [r7, #16]
+ 800058c:	4313      	orrs	r3, r2
+ 800058e:	d1ea      	bne.n	8000566 <xTaskResumeAll+0x166>
+
+                            xPendedTicks = 0;
+ 8000590:	4916      	ldr	r1, [pc, #88]	@ (80005ec <xTaskResumeAll+0x1ec>)
+ 8000592:	f04f 0200 	mov.w	r2, #0
+ 8000596:	f04f 0300 	mov.w	r3, #0
+ 800059a:	e9c1 2300 	strd	r2, r3, [r1]
+                        {
+                            mtCOVERAGE_TEST_MARKER();
+                        }
+                    }
+
+                    if( xYieldPendings[ xCoreID ] != pdFALSE )
+ 800059e:	4a12      	ldr	r2, [pc, #72]	@ (80005e8 <xTaskResumeAll+0x1e8>)
+ 80005a0:	68fb      	ldr	r3, [r7, #12]
+ 80005a2:	f852 3023 	ldr.w	r3, [r2, r3, lsl #2]
+ 80005a6:	2b00      	cmp	r3, #0
+ 80005a8:	d00b      	beq.n	80005c2 <xTaskResumeAll+0x1c2>
+                    {
+                        #if ( configUSE_PREEMPTION != 0 )
+                        {
+                            xAlreadyYielded = pdTRUE;
+ 80005aa:	2301      	movs	r3, #1
+ 80005ac:	61bb      	str	r3, [r7, #24]
+                        }
+                        #endif /* #if ( configUSE_PREEMPTION != 0 ) */
+
+                        #if ( configNUMBER_OF_CORES == 1 )
+                        {
+                            taskYIELD_TASK_CORE_IF_USING_PREEMPTION( pxCurrentTCB );
+ 80005ae:	4b0d      	ldr	r3, [pc, #52]	@ (80005e4 <xTaskResumeAll+0x1e4>)
+ 80005b0:	681b      	ldr	r3, [r3, #0]
+ 80005b2:	4b0f      	ldr	r3, [pc, #60]	@ (80005f0 <xTaskResumeAll+0x1f0>)
+ 80005b4:	f04f 5280 	mov.w	r2, #268435456	@ 0x10000000
+ 80005b8:	601a      	str	r2, [r3, #0]
+ 80005ba:	f3bf 8f4f 	dsb	sy
+ 80005be:	f3bf 8f6f 	isb	sy
+            else
+            {
+                mtCOVERAGE_TEST_MARKER();
+            }
+        }
+        taskEXIT_CRITICAL();
+ 80005c2:	f000 f9f5 	bl	80009b0 <vPortExitCritical>
+    }
+
+    traceRETURN_xTaskResumeAll( xAlreadyYielded );
+
+    return xAlreadyYielded;
+ 80005c6:	69bb      	ldr	r3, [r7, #24]
+}
+ 80005c8:	4618      	mov	r0, r3
+ 80005ca:	3720      	adds	r7, #32
+ 80005cc:	46bd      	mov	sp, r7
+ 80005ce:	bdb0      	pop	{r4, r5, r7, pc}
+ 80005d0:	20000140 	.word	0x20000140
+ 80005d4:	20000110 	.word	0x20000110
+ 80005d8:	200000d0 	.word	0x200000d0
+ 80005dc:	20000120 	.word	0x20000120
+ 80005e0:	20000028 	.word	0x20000028
+ 80005e4:	20000024 	.word	0x20000024
+ 80005e8:	20000130 	.word	0x20000130
+ 80005ec:	20000128 	.word	0x20000128
+ 80005f0:	e000ed04 	.word	0xe000ed04
+
+080005f4 <xTaskIncrementTick>:
+
+#endif /* INCLUDE_xTaskAbortDelay */
+/*----------------------------------------------------------*/
+
+BaseType_t xTaskIncrementTick( void )
+{
+ 80005f4:	b5b0      	push	{r4, r5, r7, lr}
+ 80005f6:	b08c      	sub	sp, #48	@ 0x30
+ 80005f8:	af00      	add	r7, sp, #0
+    TCB_t * pxTCB;
+    TickType_t xItemValue;
+    BaseType_t xSwitchRequired = pdFALSE;
+ 80005fa:	2300      	movs	r3, #0
+ 80005fc:	62fb      	str	r3, [r7, #44]	@ 0x2c
+
+    /* Tick increment should occur on every kernel timer event. Core 0 has the
+     * responsibility to increment the tick, or increment the pended ticks if the
+     * scheduler is suspended.  If pended ticks is greater than zero, the core that
+     * calls xTaskResumeAll has the responsibility to increment the tick. */
+    if( uxSchedulerSuspended == ( UBaseType_t ) 0U )
+ 80005fe:	4b7d      	ldr	r3, [pc, #500]	@ (80007f4 <xTaskIncrementTick+0x200>)
+ 8000600:	681b      	ldr	r3, [r3, #0]
+ 8000602:	2b00      	cmp	r3, #0
+ 8000604:	f040 80e7 	bne.w	80007d6 <xTaskIncrementTick+0x1e2>
+    {
+        /* Minor optimisation.  The tick count cannot change in this
+         * block. */
+        const TickType_t xConstTickCount = xTickCount + ( TickType_t ) 1;
+ 8000608:	4b7b      	ldr	r3, [pc, #492]	@ (80007f8 <xTaskIncrementTick+0x204>)
+ 800060a:	e9d3 2300 	ldrd	r2, r3, [r3]
+ 800060e:	1c54      	adds	r4, r2, #1
+ 8000610:	f143 0500 	adc.w	r5, r3, #0
+ 8000614:	e9c7 4508 	strd	r4, r5, [r7, #32]
+
+        /* Increment the RTOS tick, switching the delayed and overflowed
+         * delayed lists if it wraps to 0. */
+        xTickCount = xConstTickCount;
+ 8000618:	4977      	ldr	r1, [pc, #476]	@ (80007f8 <xTaskIncrementTick+0x204>)
+ 800061a:	e9d7 2308 	ldrd	r2, r3, [r7, #32]
+ 800061e:	e9c1 2300 	strd	r2, r3, [r1]
+
+        if( xConstTickCount == ( TickType_t ) 0U )
+ 8000622:	e9d7 2308 	ldrd	r2, r3, [r7, #32]
+ 8000626:	4313      	orrs	r3, r2
+ 8000628:	d110      	bne.n	800064c <xTaskIncrementTick+0x58>
+        {
+            taskSWITCH_DELAYED_LISTS();
+ 800062a:	4b74      	ldr	r3, [pc, #464]	@ (80007fc <xTaskIncrementTick+0x208>)
+ 800062c:	681b      	ldr	r3, [r3, #0]
+ 800062e:	61fb      	str	r3, [r7, #28]
+ 8000630:	4b73      	ldr	r3, [pc, #460]	@ (8000800 <xTaskIncrementTick+0x20c>)
+ 8000632:	681b      	ldr	r3, [r3, #0]
+ 8000634:	4a71      	ldr	r2, [pc, #452]	@ (80007fc <xTaskIncrementTick+0x208>)
+ 8000636:	6013      	str	r3, [r2, #0]
+ 8000638:	4a71      	ldr	r2, [pc, #452]	@ (8000800 <xTaskIncrementTick+0x20c>)
+ 800063a:	69fb      	ldr	r3, [r7, #28]
+ 800063c:	6013      	str	r3, [r2, #0]
+ 800063e:	4b71      	ldr	r3, [pc, #452]	@ (8000804 <xTaskIncrementTick+0x210>)
+ 8000640:	681b      	ldr	r3, [r3, #0]
+ 8000642:	3301      	adds	r3, #1
+ 8000644:	4a6f      	ldr	r2, [pc, #444]	@ (8000804 <xTaskIncrementTick+0x210>)
+ 8000646:	6013      	str	r3, [r2, #0]
+ 8000648:	f000 f8ea 	bl	8000820 <prvResetNextTaskUnblockTime>
+
+        /* See if this tick has made a timeout expire.  Tasks are stored in
+         * the  queue in the order of their wake time - meaning once one task
+         * has been found whose block time has not expired there is no need to
+         * look any further down the list. */
+        if( xConstTickCount >= xNextTaskUnblockTime )
+ 800064c:	4b6e      	ldr	r3, [pc, #440]	@ (8000808 <xTaskIncrementTick+0x214>)
+ 800064e:	e9d3 2300 	ldrd	r2, r3, [r3]
+ 8000652:	e9d7 0108 	ldrd	r0, r1, [r7, #32]
+ 8000656:	4290      	cmp	r0, r2
+ 8000658:	eb71 0303 	sbcs.w	r3, r1, r3
+ 800065c:	f0c0 80a9 	bcc.w	80007b2 <xTaskIncrementTick+0x1be>
+        {
+            for( ; ; )
+            {
+                if( listLIST_IS_EMPTY( pxDelayedTaskList ) != pdFALSE )
+ 8000660:	4b66      	ldr	r3, [pc, #408]	@ (80007fc <xTaskIncrementTick+0x208>)
+ 8000662:	681b      	ldr	r3, [r3, #0]
+ 8000664:	681b      	ldr	r3, [r3, #0]
+ 8000666:	2b00      	cmp	r3, #0
+ 8000668:	d107      	bne.n	800067a <xTaskIncrementTick+0x86>
+                    /* The delayed list is empty.  Set xNextTaskUnblockTime
+                     * to the maximum possible value so it is extremely
+                     * unlikely that the
+                     * if( xTickCount >= xNextTaskUnblockTime ) test will pass
+                     * next time through. */
+                    xNextTaskUnblockTime = portMAX_DELAY;
+ 800066a:	4967      	ldr	r1, [pc, #412]	@ (8000808 <xTaskIncrementTick+0x214>)
+ 800066c:	f04f 32ff 	mov.w	r2, #4294967295
+ 8000670:	f04f 33ff 	mov.w	r3, #4294967295
+ 8000674:	e9c1 2300 	strd	r2, r3, [r1]
+                    break;
+ 8000678:	e09b      	b.n	80007b2 <xTaskIncrementTick+0x1be>
+                     * at which the task at the head of the delayed list must
+                     * be removed from the Blocked state. */
+                    /* MISRA Ref 11.5.3 [Void pointer assignment] */
+                    /* More details at: https://github.com/FreeRTOS/FreeRTOS-Kernel/blob/main/MISRA.md#rule-115 */
+                    /* coverity[misra_c_2012_rule_11_5_violation] */
+                    pxTCB = listGET_OWNER_OF_HEAD_ENTRY( pxDelayedTaskList );
+ 800067a:	4b60      	ldr	r3, [pc, #384]	@ (80007fc <xTaskIncrementTick+0x208>)
+ 800067c:	681b      	ldr	r3, [r3, #0]
+ 800067e:	691b      	ldr	r3, [r3, #16]
+ 8000680:	691b      	ldr	r3, [r3, #16]
+ 8000682:	61bb      	str	r3, [r7, #24]
+                    xItemValue = listGET_LIST_ITEM_VALUE( &( pxTCB->xStateListItem ) );
+ 8000684:	69bb      	ldr	r3, [r7, #24]
+ 8000686:	e9d3 2302 	ldrd	r2, r3, [r3, #8]
+ 800068a:	e9c7 2304 	strd	r2, r3, [r7, #16]
+
+                    if( xConstTickCount < xItemValue )
+ 800068e:	e9d7 0108 	ldrd	r0, r1, [r7, #32]
+ 8000692:	e9d7 2304 	ldrd	r2, r3, [r7, #16]
+ 8000696:	4290      	cmp	r0, r2
+ 8000698:	eb71 0303 	sbcs.w	r3, r1, r3
+ 800069c:	d205      	bcs.n	80006aa <xTaskIncrementTick+0xb6>
+                        /* It is not time to unblock this item yet, but the
+                         * item value is the time at which the task at the head
+                         * of the blocked list must be removed from the Blocked
+                         * state -  so record the item value in
+                         * xNextTaskUnblockTime. */
+                        xNextTaskUnblockTime = xItemValue;
+ 800069e:	495a      	ldr	r1, [pc, #360]	@ (8000808 <xTaskIncrementTick+0x214>)
+ 80006a0:	e9d7 2304 	ldrd	r2, r3, [r7, #16]
+ 80006a4:	e9c1 2300 	strd	r2, r3, [r1]
+                        break;
+ 80006a8:	e083      	b.n	80007b2 <xTaskIncrementTick+0x1be>
+                    {
+                        mtCOVERAGE_TEST_MARKER();
+                    }
+
+                    /* It is time to remove the item from the Blocked state. */
+                    listREMOVE_ITEM( &( pxTCB->xStateListItem ) );
+ 80006aa:	69bb      	ldr	r3, [r7, #24]
+ 80006ac:	69db      	ldr	r3, [r3, #28]
+ 80006ae:	60fb      	str	r3, [r7, #12]
+ 80006b0:	69bb      	ldr	r3, [r7, #24]
+ 80006b2:	691b      	ldr	r3, [r3, #16]
+ 80006b4:	69ba      	ldr	r2, [r7, #24]
+ 80006b6:	6952      	ldr	r2, [r2, #20]
+ 80006b8:	60da      	str	r2, [r3, #12]
+ 80006ba:	69bb      	ldr	r3, [r7, #24]
+ 80006bc:	695b      	ldr	r3, [r3, #20]
+ 80006be:	69ba      	ldr	r2, [r7, #24]
+ 80006c0:	6912      	ldr	r2, [r2, #16]
+ 80006c2:	609a      	str	r2, [r3, #8]
+ 80006c4:	68fb      	ldr	r3, [r7, #12]
+ 80006c6:	685a      	ldr	r2, [r3, #4]
+ 80006c8:	69bb      	ldr	r3, [r7, #24]
+ 80006ca:	3308      	adds	r3, #8
+ 80006cc:	429a      	cmp	r2, r3
+ 80006ce:	d103      	bne.n	80006d8 <xTaskIncrementTick+0xe4>
+ 80006d0:	69bb      	ldr	r3, [r7, #24]
+ 80006d2:	695a      	ldr	r2, [r3, #20]
+ 80006d4:	68fb      	ldr	r3, [r7, #12]
+ 80006d6:	605a      	str	r2, [r3, #4]
+ 80006d8:	69bb      	ldr	r3, [r7, #24]
+ 80006da:	2200      	movs	r2, #0
+ 80006dc:	61da      	str	r2, [r3, #28]
+ 80006de:	68fb      	ldr	r3, [r7, #12]
+ 80006e0:	681b      	ldr	r3, [r3, #0]
+ 80006e2:	1e5a      	subs	r2, r3, #1
+ 80006e4:	68fb      	ldr	r3, [r7, #12]
+ 80006e6:	601a      	str	r2, [r3, #0]
+
+                    /* Is the task waiting on an event also?  If so remove
+                     * it from the event list. */
+                    if( listLIST_ITEM_CONTAINER( &( pxTCB->xEventListItem ) ) != NULL )
+ 80006e8:	69bb      	ldr	r3, [r7, #24]
+ 80006ea:	6b5b      	ldr	r3, [r3, #52]	@ 0x34
+ 80006ec:	2b00      	cmp	r3, #0
+ 80006ee:	d01e      	beq.n	800072e <xTaskIncrementTick+0x13a>
+                    {
+                        listREMOVE_ITEM( &( pxTCB->xEventListItem ) );
+ 80006f0:	69bb      	ldr	r3, [r7, #24]
+ 80006f2:	6b5b      	ldr	r3, [r3, #52]	@ 0x34
+ 80006f4:	60bb      	str	r3, [r7, #8]
+ 80006f6:	69bb      	ldr	r3, [r7, #24]
+ 80006f8:	6a9b      	ldr	r3, [r3, #40]	@ 0x28
+ 80006fa:	69ba      	ldr	r2, [r7, #24]
+ 80006fc:	6ad2      	ldr	r2, [r2, #44]	@ 0x2c
+ 80006fe:	60da      	str	r2, [r3, #12]
+ 8000700:	69bb      	ldr	r3, [r7, #24]
+ 8000702:	6adb      	ldr	r3, [r3, #44]	@ 0x2c
+ 8000704:	69ba      	ldr	r2, [r7, #24]
+ 8000706:	6a92      	ldr	r2, [r2, #40]	@ 0x28
+ 8000708:	609a      	str	r2, [r3, #8]
+ 800070a:	68bb      	ldr	r3, [r7, #8]
+ 800070c:	685a      	ldr	r2, [r3, #4]
+ 800070e:	69bb      	ldr	r3, [r7, #24]
+ 8000710:	3320      	adds	r3, #32
+ 8000712:	429a      	cmp	r2, r3
+ 8000714:	d103      	bne.n	800071e <xTaskIncrementTick+0x12a>
+ 8000716:	69bb      	ldr	r3, [r7, #24]
+ 8000718:	6ada      	ldr	r2, [r3, #44]	@ 0x2c
+ 800071a:	68bb      	ldr	r3, [r7, #8]
+ 800071c:	605a      	str	r2, [r3, #4]
+ 800071e:	69bb      	ldr	r3, [r7, #24]
+ 8000720:	2200      	movs	r2, #0
+ 8000722:	635a      	str	r2, [r3, #52]	@ 0x34
+ 8000724:	68bb      	ldr	r3, [r7, #8]
+ 8000726:	681b      	ldr	r3, [r3, #0]
+ 8000728:	1e5a      	subs	r2, r3, #1
+ 800072a:	68bb      	ldr	r3, [r7, #8]
+ 800072c:	601a      	str	r2, [r3, #0]
+                        mtCOVERAGE_TEST_MARKER();
+                    }
+
+                    /* Place the unblocked task into the appropriate ready
+                     * list. */
+                    prvAddTaskToReadyList( pxTCB );
+ 800072e:	69bb      	ldr	r3, [r7, #24]
+ 8000730:	6b9a      	ldr	r2, [r3, #56]	@ 0x38
+ 8000732:	4b36      	ldr	r3, [pc, #216]	@ (800080c <xTaskIncrementTick+0x218>)
+ 8000734:	681b      	ldr	r3, [r3, #0]
+ 8000736:	429a      	cmp	r2, r3
+ 8000738:	d903      	bls.n	8000742 <xTaskIncrementTick+0x14e>
+ 800073a:	69bb      	ldr	r3, [r7, #24]
+ 800073c:	6b9b      	ldr	r3, [r3, #56]	@ 0x38
+ 800073e:	4a33      	ldr	r2, [pc, #204]	@ (800080c <xTaskIncrementTick+0x218>)
+ 8000740:	6013      	str	r3, [r2, #0]
+ 8000742:	69bb      	ldr	r3, [r7, #24]
+ 8000744:	6b9b      	ldr	r3, [r3, #56]	@ 0x38
+ 8000746:	4a32      	ldr	r2, [pc, #200]	@ (8000810 <xTaskIncrementTick+0x21c>)
+ 8000748:	015b      	lsls	r3, r3, #5
+ 800074a:	4413      	add	r3, r2
+ 800074c:	3304      	adds	r3, #4
+ 800074e:	681b      	ldr	r3, [r3, #0]
+ 8000750:	607b      	str	r3, [r7, #4]
+ 8000752:	69bb      	ldr	r3, [r7, #24]
+ 8000754:	687a      	ldr	r2, [r7, #4]
+ 8000756:	611a      	str	r2, [r3, #16]
+ 8000758:	687b      	ldr	r3, [r7, #4]
+ 800075a:	68da      	ldr	r2, [r3, #12]
+ 800075c:	69bb      	ldr	r3, [r7, #24]
+ 800075e:	615a      	str	r2, [r3, #20]
+ 8000760:	687b      	ldr	r3, [r7, #4]
+ 8000762:	68db      	ldr	r3, [r3, #12]
+ 8000764:	69ba      	ldr	r2, [r7, #24]
+ 8000766:	3208      	adds	r2, #8
+ 8000768:	609a      	str	r2, [r3, #8]
+ 800076a:	69bb      	ldr	r3, [r7, #24]
+ 800076c:	f103 0208 	add.w	r2, r3, #8
+ 8000770:	687b      	ldr	r3, [r7, #4]
+ 8000772:	60da      	str	r2, [r3, #12]
+ 8000774:	69bb      	ldr	r3, [r7, #24]
+ 8000776:	6b9b      	ldr	r3, [r3, #56]	@ 0x38
+ 8000778:	015b      	lsls	r3, r3, #5
+ 800077a:	4a25      	ldr	r2, [pc, #148]	@ (8000810 <xTaskIncrementTick+0x21c>)
+ 800077c:	441a      	add	r2, r3
+ 800077e:	69bb      	ldr	r3, [r7, #24]
+ 8000780:	61da      	str	r2, [r3, #28]
+ 8000782:	69bb      	ldr	r3, [r7, #24]
+ 8000784:	6b9b      	ldr	r3, [r3, #56]	@ 0x38
+ 8000786:	4a22      	ldr	r2, [pc, #136]	@ (8000810 <xTaskIncrementTick+0x21c>)
+ 8000788:	015b      	lsls	r3, r3, #5
+ 800078a:	4413      	add	r3, r2
+ 800078c:	681a      	ldr	r2, [r3, #0]
+ 800078e:	69bb      	ldr	r3, [r7, #24]
+ 8000790:	6b9b      	ldr	r3, [r3, #56]	@ 0x38
+ 8000792:	3201      	adds	r2, #1
+ 8000794:	491e      	ldr	r1, [pc, #120]	@ (8000810 <xTaskIncrementTick+0x21c>)
+ 8000796:	015b      	lsls	r3, r3, #5
+ 8000798:	440b      	add	r3, r1
+ 800079a:	601a      	str	r2, [r3, #0]
+                             * task.
+                             * The case of equal priority tasks sharing
+                             * processing time (which happens when both
+                             * preemption and time slicing are on) is
+                             * handled below.*/
+                            if( pxTCB->uxPriority > pxCurrentTCB->uxPriority )
+ 800079c:	69bb      	ldr	r3, [r7, #24]
+ 800079e:	6b9a      	ldr	r2, [r3, #56]	@ 0x38
+ 80007a0:	4b1c      	ldr	r3, [pc, #112]	@ (8000814 <xTaskIncrementTick+0x220>)
+ 80007a2:	681b      	ldr	r3, [r3, #0]
+ 80007a4:	6b9b      	ldr	r3, [r3, #56]	@ 0x38
+ 80007a6:	429a      	cmp	r2, r3
+ 80007a8:	f67f af5a 	bls.w	8000660 <xTaskIncrementTick+0x6c>
+                            {
+                                xSwitchRequired = pdTRUE;
+ 80007ac:	2301      	movs	r3, #1
+ 80007ae:	62fb      	str	r3, [r7, #44]	@ 0x2c
+                if( listLIST_IS_EMPTY( pxDelayedTaskList ) != pdFALSE )
+ 80007b0:	e756      	b.n	8000660 <xTaskIncrementTick+0x6c>
+         * writer has not explicitly turned time slicing off. */
+        #if ( ( configUSE_PREEMPTION == 1 ) && ( configUSE_TIME_SLICING == 1 ) )
+        {
+            #if ( configNUMBER_OF_CORES == 1 )
+            {
+                if( listCURRENT_LIST_LENGTH( &( pxReadyTasksLists[ pxCurrentTCB->uxPriority ] ) ) > 1U )
+ 80007b2:	4b18      	ldr	r3, [pc, #96]	@ (8000814 <xTaskIncrementTick+0x220>)
+ 80007b4:	681b      	ldr	r3, [r3, #0]
+ 80007b6:	6b9b      	ldr	r3, [r3, #56]	@ 0x38
+ 80007b8:	4a15      	ldr	r2, [pc, #84]	@ (8000810 <xTaskIncrementTick+0x21c>)
+ 80007ba:	015b      	lsls	r3, r3, #5
+ 80007bc:	4413      	add	r3, r2
+ 80007be:	681b      	ldr	r3, [r3, #0]
+ 80007c0:	2b01      	cmp	r3, #1
+ 80007c2:	d901      	bls.n	80007c8 <xTaskIncrementTick+0x1d4>
+                {
+                    xSwitchRequired = pdTRUE;
+ 80007c4:	2301      	movs	r3, #1
+ 80007c6:	62fb      	str	r3, [r7, #44]	@ 0x2c
+        #if ( configUSE_PREEMPTION == 1 )
+        {
+            #if ( configNUMBER_OF_CORES == 1 )
+            {
+                /* For single core the core ID is always 0. */
+                if( xYieldPendings[ 0 ] != pdFALSE )
+ 80007c8:	4b13      	ldr	r3, [pc, #76]	@ (8000818 <xTaskIncrementTick+0x224>)
+ 80007ca:	681b      	ldr	r3, [r3, #0]
+ 80007cc:	2b00      	cmp	r3, #0
+ 80007ce:	d00b      	beq.n	80007e8 <xTaskIncrementTick+0x1f4>
+                {
+                    xSwitchRequired = pdTRUE;
+ 80007d0:	2301      	movs	r3, #1
+ 80007d2:	62fb      	str	r3, [r7, #44]	@ 0x2c
+ 80007d4:	e008      	b.n	80007e8 <xTaskIncrementTick+0x1f4>
+        }
+        #endif /* #if ( configUSE_PREEMPTION == 1 ) */
+    }
+    else
+    {
+        xPendedTicks += 1U;
+ 80007d6:	4b11      	ldr	r3, [pc, #68]	@ (800081c <xTaskIncrementTick+0x228>)
+ 80007d8:	e9d3 2300 	ldrd	r2, r3, [r3]
+ 80007dc:	1c50      	adds	r0, r2, #1
+ 80007de:	f143 0100 	adc.w	r1, r3, #0
+ 80007e2:	4b0e      	ldr	r3, [pc, #56]	@ (800081c <xTaskIncrementTick+0x228>)
+ 80007e4:	e9c3 0100 	strd	r0, r1, [r3]
+        #endif
+    }
+
+    traceRETURN_xTaskIncrementTick( xSwitchRequired );
+
+    return xSwitchRequired;
+ 80007e8:	6afb      	ldr	r3, [r7, #44]	@ 0x2c
+}
+ 80007ea:	4618      	mov	r0, r3
+ 80007ec:	3730      	adds	r7, #48	@ 0x30
+ 80007ee:	46bd      	mov	sp, r7
+ 80007f0:	bdb0      	pop	{r4, r5, r7, pc}
+ 80007f2:	bf00      	nop
+ 80007f4:	20000140 	.word	0x20000140
+ 80007f8:	20000118 	.word	0x20000118
+ 80007fc:	200000c8 	.word	0x200000c8
+ 8000800:	200000cc 	.word	0x200000cc
+ 8000804:	20000134 	.word	0x20000134
+ 8000808:	20000138 	.word	0x20000138
+ 800080c:	20000120 	.word	0x20000120
+ 8000810:	20000028 	.word	0x20000028
+ 8000814:	20000024 	.word	0x20000024
+ 8000818:	20000130 	.word	0x20000130
+ 800081c:	20000128 	.word	0x20000128
+
+08000820 <prvResetNextTaskUnblockTime>:
+
+#endif /* INCLUDE_vTaskDelete */
+/*-----------------------------------------------------------*/
+
+static void prvResetNextTaskUnblockTime( void )
+{
+ 8000820:	b480      	push	{r7}
+ 8000822:	af00      	add	r7, sp, #0
+    if( listLIST_IS_EMPTY( pxDelayedTaskList ) != pdFALSE )
+ 8000824:	4b0c      	ldr	r3, [pc, #48]	@ (8000858 <prvResetNextTaskUnblockTime+0x38>)
+ 8000826:	681b      	ldr	r3, [r3, #0]
+ 8000828:	681b      	ldr	r3, [r3, #0]
+ 800082a:	2b00      	cmp	r3, #0
+ 800082c:	d107      	bne.n	800083e <prvResetNextTaskUnblockTime+0x1e>
+    {
+        /* The new current delayed list is empty.  Set xNextTaskUnblockTime to
+         * the maximum possible value so it is  extremely unlikely that the
+         * if( xTickCount >= xNextTaskUnblockTime ) test will pass until
+         * there is an item in the delayed list. */
+        xNextTaskUnblockTime = portMAX_DELAY;
+ 800082e:	490b      	ldr	r1, [pc, #44]	@ (800085c <prvResetNextTaskUnblockTime+0x3c>)
+ 8000830:	f04f 32ff 	mov.w	r2, #4294967295
+ 8000834:	f04f 33ff 	mov.w	r3, #4294967295
+ 8000838:	e9c1 2300 	strd	r2, r3, [r1]
+         * the item at the head of the delayed list.  This is the time at
+         * which the task at the head of the delayed list should be removed
+         * from the Blocked state. */
+        xNextTaskUnblockTime = listGET_ITEM_VALUE_OF_HEAD_ENTRY( pxDelayedTaskList );
+    }
+}
+ 800083c:	e007      	b.n	800084e <prvResetNextTaskUnblockTime+0x2e>
+        xNextTaskUnblockTime = listGET_ITEM_VALUE_OF_HEAD_ENTRY( pxDelayedTaskList );
+ 800083e:	4b06      	ldr	r3, [pc, #24]	@ (8000858 <prvResetNextTaskUnblockTime+0x38>)
+ 8000840:	681b      	ldr	r3, [r3, #0]
+ 8000842:	691b      	ldr	r3, [r3, #16]
+ 8000844:	e9d3 2300 	ldrd	r2, r3, [r3]
+ 8000848:	4904      	ldr	r1, [pc, #16]	@ (800085c <prvResetNextTaskUnblockTime+0x3c>)
+ 800084a:	e9c1 2300 	strd	r2, r3, [r1]
+}
+ 800084e:	bf00      	nop
+ 8000850:	46bd      	mov	sp, r7
+ 8000852:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 8000856:	4770      	bx	lr
+ 8000858:	200000c8 	.word	0x200000c8
+ 800085c:	20000138 	.word	0x20000138
+
+08000860 <prvAddCurrentTaskToDelayedList>:
+#endif /* if ( ( configGENERATE_RUN_TIME_STATS == 1 ) && ( INCLUDE_xTaskGetIdleTaskHandle == 1 ) ) */
+/*-----------------------------------------------------------*/
+
+static void prvAddCurrentTaskToDelayedList( TickType_t xTicksToWait,
+                                            const BaseType_t xCanBlockIndefinitely )
+{
+ 8000860:	b5b0      	push	{r4, r5, r7, lr}
+ 8000862:	b08c      	sub	sp, #48	@ 0x30
+ 8000864:	af00      	add	r7, sp, #0
+ 8000866:	e9c7 0102 	strd	r0, r1, [r7, #8]
+ 800086a:	607a      	str	r2, [r7, #4]
+    TickType_t xTimeToWake;
+    const TickType_t xConstTickCount = xTickCount;
+ 800086c:	4b3d      	ldr	r3, [pc, #244]	@ (8000964 <prvAddCurrentTaskToDelayedList+0x104>)
+ 800086e:	e9d3 2300 	ldrd	r2, r3, [r3]
+ 8000872:	e9c7 230a 	strd	r2, r3, [r7, #40]	@ 0x28
+    List_t * const pxDelayedList = pxDelayedTaskList;
+ 8000876:	4b3c      	ldr	r3, [pc, #240]	@ (8000968 <prvAddCurrentTaskToDelayedList+0x108>)
+ 8000878:	681b      	ldr	r3, [r3, #0]
+ 800087a:	627b      	str	r3, [r7, #36]	@ 0x24
+    List_t * const pxOverflowDelayedList = pxOverflowDelayedTaskList;
+ 800087c:	4b3b      	ldr	r3, [pc, #236]	@ (800096c <prvAddCurrentTaskToDelayedList+0x10c>)
+ 800087e:	681b      	ldr	r3, [r3, #0]
+ 8000880:	623b      	str	r3, [r7, #32]
+    #if ( INCLUDE_xTaskAbortDelay == 1 )
+    {
+        /* About to enter a delayed list, so ensure the ucDelayAborted flag is
+         * reset to pdFALSE so it can be detected as having been set to pdTRUE
+         * when the task leaves the Blocked state. */
+        pxCurrentTCB->ucDelayAborted = ( uint8_t ) pdFALSE;
+ 8000882:	4b3b      	ldr	r3, [pc, #236]	@ (8000970 <prvAddCurrentTaskToDelayedList+0x110>)
+ 8000884:	681b      	ldr	r3, [r3, #0]
+ 8000886:	2200      	movs	r2, #0
+ 8000888:	f883 20a2 	strb.w	r2, [r3, #162]	@ 0xa2
+    }
+    #endif
+
+    /* Remove the task from the ready list before adding it to the blocked list
+     * as the same list item is used for both lists. */
+    if( uxListRemove( &( pxCurrentTCB->xStateListItem ) ) == ( UBaseType_t ) 0 )
+ 800088c:	4b38      	ldr	r3, [pc, #224]	@ (8000970 <prvAddCurrentTaskToDelayedList+0x110>)
+ 800088e:	681b      	ldr	r3, [r3, #0]
+ 8000890:	3308      	adds	r3, #8
+ 8000892:	4618      	mov	r0, r3
+ 8000894:	f7ff fd56 	bl	8000344 <uxListRemove>
+        mtCOVERAGE_TEST_MARKER();
+    }
+
+    #if ( INCLUDE_vTaskSuspend == 1 )
+    {
+        if( ( xTicksToWait == portMAX_DELAY ) && ( xCanBlockIndefinitely != pdFALSE ) )
+ 8000898:	e9d7 2302 	ldrd	r2, r3, [r7, #8]
+ 800089c:	f1b3 3fff 	cmp.w	r3, #4294967295
+ 80008a0:	bf08      	it	eq
+ 80008a2:	f1b2 3fff 	cmpeq.w	r2, #4294967295
+ 80008a6:	d125      	bne.n	80008f4 <prvAddCurrentTaskToDelayedList+0x94>
+ 80008a8:	687b      	ldr	r3, [r7, #4]
+ 80008aa:	2b00      	cmp	r3, #0
+ 80008ac:	d022      	beq.n	80008f4 <prvAddCurrentTaskToDelayedList+0x94>
+        {
+            /* Add the task to the suspended task list instead of a delayed task
+             * list to ensure it is not woken by a timing event.  It will block
+             * indefinitely. */
+            listINSERT_END( &xSuspendedTaskList, &( pxCurrentTCB->xStateListItem ) );
+ 80008ae:	4b31      	ldr	r3, [pc, #196]	@ (8000974 <prvAddCurrentTaskToDelayedList+0x114>)
+ 80008b0:	685b      	ldr	r3, [r3, #4]
+ 80008b2:	61fb      	str	r3, [r7, #28]
+ 80008b4:	4b2e      	ldr	r3, [pc, #184]	@ (8000970 <prvAddCurrentTaskToDelayedList+0x110>)
+ 80008b6:	681b      	ldr	r3, [r3, #0]
+ 80008b8:	69fa      	ldr	r2, [r7, #28]
+ 80008ba:	611a      	str	r2, [r3, #16]
+ 80008bc:	4b2c      	ldr	r3, [pc, #176]	@ (8000970 <prvAddCurrentTaskToDelayedList+0x110>)
+ 80008be:	681b      	ldr	r3, [r3, #0]
+ 80008c0:	69fa      	ldr	r2, [r7, #28]
+ 80008c2:	68d2      	ldr	r2, [r2, #12]
+ 80008c4:	615a      	str	r2, [r3, #20]
+ 80008c6:	4b2a      	ldr	r3, [pc, #168]	@ (8000970 <prvAddCurrentTaskToDelayedList+0x110>)
+ 80008c8:	681a      	ldr	r2, [r3, #0]
+ 80008ca:	69fb      	ldr	r3, [r7, #28]
+ 80008cc:	68db      	ldr	r3, [r3, #12]
+ 80008ce:	3208      	adds	r2, #8
+ 80008d0:	609a      	str	r2, [r3, #8]
+ 80008d2:	4b27      	ldr	r3, [pc, #156]	@ (8000970 <prvAddCurrentTaskToDelayedList+0x110>)
+ 80008d4:	681b      	ldr	r3, [r3, #0]
+ 80008d6:	f103 0208 	add.w	r2, r3, #8
+ 80008da:	69fb      	ldr	r3, [r7, #28]
+ 80008dc:	60da      	str	r2, [r3, #12]
+ 80008de:	4b24      	ldr	r3, [pc, #144]	@ (8000970 <prvAddCurrentTaskToDelayedList+0x110>)
+ 80008e0:	681b      	ldr	r3, [r3, #0]
+ 80008e2:	4a24      	ldr	r2, [pc, #144]	@ (8000974 <prvAddCurrentTaskToDelayedList+0x114>)
+ 80008e4:	61da      	str	r2, [r3, #28]
+ 80008e6:	4b23      	ldr	r3, [pc, #140]	@ (8000974 <prvAddCurrentTaskToDelayedList+0x114>)
+ 80008e8:	681b      	ldr	r3, [r3, #0]
+ 80008ea:	3301      	adds	r3, #1
+ 80008ec:	4a21      	ldr	r2, [pc, #132]	@ (8000974 <prvAddCurrentTaskToDelayedList+0x114>)
+ 80008ee:	6013      	str	r3, [r2, #0]
+ 80008f0:	bf00      	nop
+
+        /* Avoid compiler warning when INCLUDE_vTaskSuspend is not 1. */
+        ( void ) xCanBlockIndefinitely;
+    }
+    #endif /* INCLUDE_vTaskSuspend */
+}
+ 80008f2:	e033      	b.n	800095c <prvAddCurrentTaskToDelayedList+0xfc>
+            xTimeToWake = xConstTickCount + xTicksToWait;
+ 80008f4:	e9d7 010a 	ldrd	r0, r1, [r7, #40]	@ 0x28
+ 80008f8:	e9d7 2302 	ldrd	r2, r3, [r7, #8]
+ 80008fc:	1884      	adds	r4, r0, r2
+ 80008fe:	eb41 0503 	adc.w	r5, r1, r3
+ 8000902:	e9c7 4504 	strd	r4, r5, [r7, #16]
+            listSET_LIST_ITEM_VALUE( &( pxCurrentTCB->xStateListItem ), xTimeToWake );
+ 8000906:	4b1a      	ldr	r3, [pc, #104]	@ (8000970 <prvAddCurrentTaskToDelayedList+0x110>)
+ 8000908:	6819      	ldr	r1, [r3, #0]
+ 800090a:	e9d7 2304 	ldrd	r2, r3, [r7, #16]
+ 800090e:	e9c1 2302 	strd	r2, r3, [r1, #8]
+            if( xTimeToWake < xConstTickCount )
+ 8000912:	e9d7 0104 	ldrd	r0, r1, [r7, #16]
+ 8000916:	e9d7 230a 	ldrd	r2, r3, [r7, #40]	@ 0x28
+ 800091a:	4290      	cmp	r0, r2
+ 800091c:	eb71 0303 	sbcs.w	r3, r1, r3
+ 8000920:	d207      	bcs.n	8000932 <prvAddCurrentTaskToDelayedList+0xd2>
+                vListInsert( pxOverflowDelayedList, &( pxCurrentTCB->xStateListItem ) );
+ 8000922:	4b13      	ldr	r3, [pc, #76]	@ (8000970 <prvAddCurrentTaskToDelayedList+0x110>)
+ 8000924:	681b      	ldr	r3, [r3, #0]
+ 8000926:	3308      	adds	r3, #8
+ 8000928:	4619      	mov	r1, r3
+ 800092a:	6a38      	ldr	r0, [r7, #32]
+ 800092c:	f7ff fcc7 	bl	80002be <vListInsert>
+}
+ 8000930:	e014      	b.n	800095c <prvAddCurrentTaskToDelayedList+0xfc>
+                vListInsert( pxDelayedList, &( pxCurrentTCB->xStateListItem ) );
+ 8000932:	4b0f      	ldr	r3, [pc, #60]	@ (8000970 <prvAddCurrentTaskToDelayedList+0x110>)
+ 8000934:	681b      	ldr	r3, [r3, #0]
+ 8000936:	3308      	adds	r3, #8
+ 8000938:	4619      	mov	r1, r3
+ 800093a:	6a78      	ldr	r0, [r7, #36]	@ 0x24
+ 800093c:	f7ff fcbf 	bl	80002be <vListInsert>
+                if( xTimeToWake < xNextTaskUnblockTime )
+ 8000940:	4b0d      	ldr	r3, [pc, #52]	@ (8000978 <prvAddCurrentTaskToDelayedList+0x118>)
+ 8000942:	e9d3 2300 	ldrd	r2, r3, [r3]
+ 8000946:	e9d7 0104 	ldrd	r0, r1, [r7, #16]
+ 800094a:	4290      	cmp	r0, r2
+ 800094c:	eb71 0303 	sbcs.w	r3, r1, r3
+ 8000950:	d204      	bcs.n	800095c <prvAddCurrentTaskToDelayedList+0xfc>
+                    xNextTaskUnblockTime = xTimeToWake;
+ 8000952:	4909      	ldr	r1, [pc, #36]	@ (8000978 <prvAddCurrentTaskToDelayedList+0x118>)
+ 8000954:	e9d7 2304 	ldrd	r2, r3, [r7, #16]
+ 8000958:	e9c1 2300 	strd	r2, r3, [r1]
+}
+ 800095c:	bf00      	nop
+ 800095e:	3730      	adds	r7, #48	@ 0x30
+ 8000960:	46bd      	mov	sp, r7
+ 8000962:	bdb0      	pop	{r4, r5, r7, pc}
+ 8000964:	20000118 	.word	0x20000118
+ 8000968:	200000c8 	.word	0x200000c8
+ 800096c:	200000cc 	.word	0x200000cc
+ 8000970:	20000024 	.word	0x20000024
+ 8000974:	200000f0 	.word	0x200000f0
+ 8000978:	20000138 	.word	0x20000138
+
+0800097c <vPortEnterCritical>:
+    configASSERT( uxCriticalNesting == 1000UL );
+}
+/*-----------------------------------------------------------*/
+
+void vPortEnterCritical( void )
+{
+ 800097c:	b480      	push	{r7}
+ 800097e:	b083      	sub	sp, #12
+ 8000980:	af00      	add	r7, sp, #0
+
+portFORCE_INLINE static void vPortRaiseBASEPRI( void )
+{
+    uint32_t ulNewBASEPRI;
+
+    __asm volatile
+ 8000982:	f04f 0300 	mov.w	r3, #0
+ 8000986:	f383 8811 	msr	BASEPRI, r3
+ 800098a:	f3bf 8f6f 	isb	sy
+ 800098e:	f3bf 8f4f 	dsb	sy
+ 8000992:	607b      	str	r3, [r7, #4]
+        "   msr basepri, %0                                         \n" \
+        "   isb                                                     \n" \
+        "   dsb                                                     \n" \
+        : "=r" ( ulNewBASEPRI ) : "i" ( configMAX_SYSCALL_INTERRUPT_PRIORITY ) : "memory"
+    );
+}
+ 8000994:	bf00      	nop
+    portDISABLE_INTERRUPTS();
+    uxCriticalNesting++;
+ 8000996:	4b05      	ldr	r3, [pc, #20]	@ (80009ac <vPortEnterCritical+0x30>)
+ 8000998:	681b      	ldr	r3, [r3, #0]
+ 800099a:	3301      	adds	r3, #1
+ 800099c:	4a03      	ldr	r2, [pc, #12]	@ (80009ac <vPortEnterCritical+0x30>)
+ 800099e:	6013      	str	r3, [r2, #0]
+     * assert function also uses a critical section. */
+    if( uxCriticalNesting == 1 )
+    {
+        configASSERT( ( portNVIC_INT_CTRL_REG & portVECTACTIVE_MASK ) == 0 );
+    }
+}
+ 80009a0:	bf00      	nop
+ 80009a2:	370c      	adds	r7, #12
+ 80009a4:	46bd      	mov	sp, r7
+ 80009a6:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 80009aa:	4770      	bx	lr
+ 80009ac:	20000000 	.word	0x20000000
+
+080009b0 <vPortExitCritical>:
+/*-----------------------------------------------------------*/
+
+void vPortExitCritical( void )
+{
+ 80009b0:	b480      	push	{r7}
+ 80009b2:	b083      	sub	sp, #12
+ 80009b4:	af00      	add	r7, sp, #0
+    configASSERT( uxCriticalNesting );
+    uxCriticalNesting--;
+ 80009b6:	4b0a      	ldr	r3, [pc, #40]	@ (80009e0 <vPortExitCritical+0x30>)
+ 80009b8:	681b      	ldr	r3, [r3, #0]
+ 80009ba:	3b01      	subs	r3, #1
+ 80009bc:	4a08      	ldr	r2, [pc, #32]	@ (80009e0 <vPortExitCritical+0x30>)
+ 80009be:	6013      	str	r3, [r2, #0]
+
+    if( uxCriticalNesting == 0 )
+ 80009c0:	4b07      	ldr	r3, [pc, #28]	@ (80009e0 <vPortExitCritical+0x30>)
+ 80009c2:	681b      	ldr	r3, [r3, #0]
+ 80009c4:	2b00      	cmp	r3, #0
+ 80009c6:	d105      	bne.n	80009d4 <vPortExitCritical+0x24>
+ 80009c8:	2300      	movs	r3, #0
+ 80009ca:	607b      	str	r3, [r7, #4]
+}
+/*-----------------------------------------------------------*/
+
+portFORCE_INLINE static void vPortSetBASEPRI( uint32_t ulNewMaskValue )
+{
+    __asm volatile
+ 80009cc:	687b      	ldr	r3, [r7, #4]
+ 80009ce:	f383 8811 	msr	BASEPRI, r3
+    (
+        "   msr basepri, %0 " ::"r" ( ulNewMaskValue ) : "memory"
+    );
+}
+ 80009d2:	bf00      	nop
+    {
+        portENABLE_INTERRUPTS();
+    }
+}
+ 80009d4:	bf00      	nop
+ 80009d6:	370c      	adds	r7, #12
+ 80009d8:	46bd      	mov	sp, r7
+ 80009da:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 80009de:	4770      	bx	lr
+ 80009e0:	20000000 	.word	0x20000000
+
+080009e4 <__libc_init_array>:
+ 80009e4:	b570      	push	{r4, r5, r6, lr}
+ 80009e6:	4d0d      	ldr	r5, [pc, #52]	@ (8000a1c <__libc_init_array+0x38>)
+ 80009e8:	4c0d      	ldr	r4, [pc, #52]	@ (8000a20 <__libc_init_array+0x3c>)
+ 80009ea:	1b64      	subs	r4, r4, r5
+ 80009ec:	10a4      	asrs	r4, r4, #2
+ 80009ee:	2600      	movs	r6, #0
+ 80009f0:	42a6      	cmp	r6, r4
+ 80009f2:	d109      	bne.n	8000a08 <__libc_init_array+0x24>
+ 80009f4:	4d0b      	ldr	r5, [pc, #44]	@ (8000a24 <__libc_init_array+0x40>)
+ 80009f6:	4c0c      	ldr	r4, [pc, #48]	@ (8000a28 <__libc_init_array+0x44>)
+ 80009f8:	f000 f818 	bl	8000a2c <_init>
+ 80009fc:	1b64      	subs	r4, r4, r5
+ 80009fe:	10a4      	asrs	r4, r4, #2
+ 8000a00:	2600      	movs	r6, #0
+ 8000a02:	42a6      	cmp	r6, r4
+ 8000a04:	d105      	bne.n	8000a12 <__libc_init_array+0x2e>
+ 8000a06:	bd70      	pop	{r4, r5, r6, pc}
+ 8000a08:	f855 3b04 	ldr.w	r3, [r5], #4
+ 8000a0c:	4798      	blx	r3
+ 8000a0e:	3601      	adds	r6, #1
+ 8000a10:	e7ee      	b.n	80009f0 <__libc_init_array+0xc>
+ 8000a12:	f855 3b04 	ldr.w	r3, [r5], #4
+ 8000a16:	4798      	blx	r3
+ 8000a18:	3601      	adds	r6, #1
+ 8000a1a:	e7f2      	b.n	8000a02 <__libc_init_array+0x1e>
+ 8000a1c:	08000a44 	.word	0x08000a44
+ 8000a20:	08000a44 	.word	0x08000a44
+ 8000a24:	08000a44 	.word	0x08000a44
+ 8000a28:	08000a48 	.word	0x08000a48
+
+08000a2c <_init>:
+ 8000a2c:	b5f8      	push	{r3, r4, r5, r6, r7, lr}
+ 8000a2e:	bf00      	nop
+ 8000a30:	bcf8      	pop	{r3, r4, r5, r6, r7}
+ 8000a32:	bc08      	pop	{r3}
+ 8000a34:	469e      	mov	lr, r3
+ 8000a36:	4770      	bx	lr
+
+08000a38 <_fini>:
+ 8000a38:	b5f8      	push	{r3, r4, r5, r6, r7, lr}
+ 8000a3a:	bf00      	nop
+ 8000a3c:	bcf8      	pop	{r3, r4, r5, r6, r7}
+ 8000a3e:	bc08      	pop	{r3}
+ 8000a40:	469e      	mov	lr, r3
+ 8000a42:	4770      	bx	lr
